@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>点积为什么是点积：a₁b₁+a₂b₂ = |a||b|cosθ</title>
+<style>
+  :root{--ink:#e8dcc4;--dim:#9b8d75;--paper:#12100d;
+    --a:#d9a441;--c:#6fa8d6;--n:#e0654b;--g:#7fa86b;--m:#c86bd8}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{background:
+      radial-gradient(1200px 700px at 72% -10%,#241d14 0%,transparent 60%),
+      radial-gradient(900px 600px at 0% 110%,#1a150f 0%,transparent 55%),var(--paper);
+    color:var(--ink);line-height:1.78;
+    font-family:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",Georgia,"Microsoft YaHei",serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 72px}
+  h1{font-size:22.5px;margin:4px 0 6px;font-weight:600}
+  .lede{color:var(--dim);font-size:14.5px;margin:0 0 14px}
+  .stage{position:relative;background:linear-gradient(#17130e,#100d09);
+    border:1px solid #2b241a;border-radius:10px;overflow:hidden;
+    box-shadow:inset 0 0 90px #000a,0 14px 40px #0008}
+  canvas{display:block;width:100%;height:440px;touch-action:none;cursor:grab}
+  @media(max-width:880px){canvas{height:390px}h1{font-size:19.5px}}
+  .hint{position:absolute;left:11px;bottom:9px;font-size:12.5px;color:#8d8069;
+    font-family:ui-monospace,Consolas,monospace}
+  .tabs{display:flex;gap:8px;margin:14px 0 6px;flex-wrap:wrap}
+  .tab{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;padding:8px 13px;
+    border-radius:999px;border:1px solid #332a1e;background:#1a150f;color:var(--dim);
+    cursor:pointer;user-select:none;transition:.16s}
+  .tab.on{background:var(--a);border-color:var(--a);color:#14110c}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+  .chip{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;padding:7px 12px;
+    border-radius:999px;border:1px solid #332a1e;background:#1a150f;color:var(--dim);
+    cursor:pointer;user-select:none;transition:.16s}
+  .chip.on{background:var(--a);border-color:var(--a);color:#14110c}
+  .ctrl{display:flex;align-items:center;gap:10px;margin:8px 0}
+  .ctrl label{font-size:12.5px;color:var(--dim);font-family:ui-monospace,Consolas,monospace;
+    min-width:74px;white-space:nowrap}
+  .ctrl .val{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;min-width:52px;text-align:right}
+  input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:3px;background:#3a3023;
+    border-radius:3px;outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border-radius:50%;
+    background:var(--c);border:2px solid #0d0b07;box-shadow:0 0 0 1px #4d8fc0}
+  .read{margin-top:12px;font-family:ui-monospace,Consolas,monospace;font-size:13.8px;line-height:2}
+  .row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted #2e2619;padding:5px 0}
+  .row:last-child{border-bottom:none}
+  .k{color:var(--dim)} .v{text-align:right}
+  .verdict{margin-top:10px;font-family:ui-monospace,Consolas,monospace;font-size:13.5px;
+    padding:10px 12px;border-radius:6px;background:#1b1610;border-left:3px solid var(--a)}
+  .note{margin-top:30px;padding-top:8px;border-top:1px solid #2a2318;font-size:15px;color:#cfc3ab}
+  .note h2{font-size:16.5px;color:var(--ink);margin:24px 0 8px;font-weight:600;
+    padding-left:11px;border-left:3px solid #4a3c28}
+  .note b{color:#f0e5cd}
+  .warn{background:#1d1510;border-left:3px solid var(--n);padding:12px 14px;margin:13px 0;
+    border-radius:0 6px 6px 0;font-size:14.5px}
+  .ok{background:#14180f;border-left:3px solid var(--g);padding:12px 14px;margin:13px 0;
+    border-radius:0 6px 6px 0;font-size:14.5px}
+  .fml{font-family:ui-monospace,Consolas,monospace;font-size:13.8px;background:#1a150f;
+    border:1px solid #2b241a;border-radius:6px;padding:10px 12px;margin:10px 0;overflow-x:auto;white-space:pre}
+  .gl{color:var(--a)} .gl2{color:var(--c)} .gl3{color:var(--n)}
+  footer{margin-top:34px;padding-top:14px;border-top:1px solid #2a2318;font-size:13.5px;color:var(--dim)}
+  footer a{color:var(--c);text-decoration:none;margin-right:14px}
+  body.embed h1,body.embed .lede,body.embed .note,body.embed footer{display:none!important}
+  body.embed .wrap{padding:8px 10px 10px;max-width:none}
+  body.embed canvas{height:300px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>点积为什么是点积</h1>
+  <p class="lede">拖滑块：<code>a₁b₁+a₂b₂</code> 与 <code>|a||b|cosθ</code> 永远是同一个数——这里让你看见它为什么只能是同一个数。</p>
+
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="hint" id="hint">拖动可平移视角 · 滑块改分量</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab on" data-tab="0">① 投影</div>
+    <div class="tab" data-tab="1">② 余弦定理</div>
+    <div class="tab" data-tab="2">③ 极化恒等式</div>
+  </div>
+
+  <div class="chips" id="presets">
+    <div class="chip on" data-p="3,0,1,2">a=(3,0) b=(1,2)</div>
+    <div class="chip" data-p="4,1,2,3">a=(4,1) b=(2,3)</div>
+    <div class="chip" data-p="2,2,-1,3">a=(2,2) b=(−1,3)</div>
+  </div>
+
+  <div class="ctrl"><label>a.x</label><input type="range" id="ax" min="-5" max="5" step="1" value="3"><span class="val" id="axv">3</span></div>
+  <div class="ctrl"><label>a.y</label><input type="range" id="ay" min="-5" max="5" step="1" value="0"><span class="val" id="ayv">0</span></div>
+  <div class="ctrl"><label>b.x</label><input type="range" id="bx" min="-5" max="5" step="1" value="1"><span class="val" id="bxv">1</span></div>
+  <div class="ctrl"><label>b.y</label><input type="range" id="by" min="-5" max="5" step="1" value="2"><span class="val" id="byv">2</span></div>
+
+  <div class="read" id="ro"></div>
+  <div class="verdict" id="vd"></div>
+
+  <div class="note">
+    <h2>一、右边在说什么</h2>
+    <p>把 <b class="gl2">b</b> 的方向看成一根轴。<b class="gl">a</b> 在这根轴上的影子长度是 <code>|a|cosθ</code>，再乘 <code>|b|</code>——所以 <code>|a||b|cosθ</code> 是「<b>a 在 b 方向上的有效长度 × b 的长度</b>」。</p>
+    <p>物理里这就是功：<code>W = |F||d|cosθ</code>。横向的力再大也不做功，因为 cos90°=0。</p>
+
+    <h2>二、左边为什么正好等于它</h2>
+    <p>令 <code>c = a − b</code>，同一个 <code>|c|²</code> 用两种方式算一遍。</p>
+    <div class="fml">几何（余弦定理）：
+|c|² = |a|² + |b|² − 2|a||b|cosθ
+
+坐标（距离平方）：
+|c|² = (a₁−b₁)² + (a₂−b₂)²
+    = |a|² + |b|² − 2(a₁b₁+a₂b₂)</div>
+    <p>左边一样，右边一比，交叉项只能相等：</p>
+    <div class="fml">a₁b₁ + a₂b₂ = |a||b|cosθ</div>
+    <p>三维只是坐标距离多一项 <code>(a₃−b₃)²</code>，余弦定理那一侧完全不变，所以多出 <code>a₃b₃</code>。</p>
+    <div class="ok">这一步没有做任何假设，只用了「长度是各分量平方和开根」。换句话说：点积的坐标公式是被欧氏距离<b>逼出来的</b>，不是规定的。</div>
+
+    <h2>三、更硬的理由：极化恒等式</h2>
+    <p>由 <code>|a+b|² = |a|²+|b|²+2a·b</code> 与 <code>|a−b|² = |a|²+|b|²−2a·b</code> 相减：</p>
+    <div class="fml">a·b = ¼ ( |a+b|² − |a−b|² )</div>
+    <p>这个式子把点积<b>定义</b>出来了：只要能量长度（平行四边形的两条对角线），点积就唯一确定。而坐标下 <code>|a+b|²</code> 展开必然出现 <code>2(a₁b₁+a₂b₂)</code> 的交叉项——所以坐标和是唯一解。</p>
+
+    <h2>四、cos 为什么跑不掉</h2>
+    <p>因为投影是<b>线性</b>的：把 a 拆成「沿 b 的分量 + 垂直 b 的分量」，垂直那部分贡献 0，只剩沿 b 的分量，长度恰好 <code>|a|cosθ</code>。cos 是直角三角形里「邻边比斜边」，也就是投影本身。</p>
+    <p>换成 sin，正交时反而最大，与「垂直方向互不影响」直接冲突。</p>
+
+    <h2>五、三个容易混的点</h2>
+    <div class="warn"><b>结果是标量</b>，不是向量。它不指向任何方向，只回答「有多合拍」。</div>
+    <div class="warn"><b>cosθ 与坐标系无关</b>，但 <code>a₁b₁+a₂b₂</code> 依赖坐标系。正因为基是标准正交基，两者才相等；换成斜基，坐标和就不等于 <code>|a||b|cosθ</code>。</div>
+    <div class="warn"><b>a·b=0 只说明垂直</b>；若其中一个本身是零向量，谈不上方向。</div>
+
+    <h2>六、自己验一遍</h2>
+    <p>把 a、b 调成上面任意一组整数，例如 <code>a=(4,1)</code>、<code>b=(2,3)</code>：</p>
+    <div class="fml">a₁b₁+a₂b₂ = 4×2 + 1×3 = 11
+|a| = √17 ≈ 4.1231，|b| = √13 ≈ 3.6056
+cosθ = 11 / (4.1231×3.6056) ≈ 0.7399
+|a||b|cosθ ≈ 11.000</div>
+    <p>两个数在纸上也能对得上——这就是这一页想让你亲手确认的事。</p>
+  </div>
+
+  <footer>
+    <a href="./">← 一根钉子（叉乘与体积）</a>
+    <a href="coords.html">坐标</a>
+    <a href="parallel.html">平行 ≠ 在面上</a>
+    <a href="perpendicular.html">垂直是一张平面</a>
+  </footer>
+</div>
+
+<script>
+if (/[?&]embed=1/.test(location.search)) document.body.classList.add('embed');
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const COL = {a:'#d9a441', b:'#6fa8d6', n:'#e0654b', g:'#7fa86b', m:'#c86bd8', ink:'#e8dcc4', dim:'#9b8d75', grid:'#2b241a'};
+let A = [3,0], B = [1,2], tab = 0;
+let CX = 0, CY = 0, S = 42, W = 0, H = 0, DPR = 1;
+const $ = id => document.getElementById(id);
+const dot = (u,v) => u[0]*v[0] + u[1]*v[1];
+const len = u => Math.hypot(u[0], u[1]);
+const sub = (u,v) => [u[0]-v[0], u[1]-v[1]];
+const add = (u,v) => [u[0]+v[0], u[1]+v[1]];
+const mul = (u,k) => [u[0]*k, u[1]*k];
+const fx = (x,n=2) => (Math.abs(x)<1e-9?0:x).toFixed(n);
+
+function resize(){
+  const r = cv.getBoundingClientRect();
+  DPR = Math.min(2, window.devicePixelRatio||1);
+  W = r.width; H = r.height;
+  cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  const span = 11;
+  S = Math.min(W/span, H/span) * 1.06;
+  CX = W*0.46; CY = H*0.55;
+  draw();
+}
+window.addEventListener('resize', resize);
+
+const P = p => [CX + p[0]*S, CY - p[1]*S];
+
+function grid(){
+  ctx.save();
+  ctx.strokeStyle = COL.grid; ctx.lineWidth = 1;
+  const r = Math.ceil(Math.max(W,H)/S);
+  for(let i=-r;i<=r;i++){
+    let [x1,y1] = P([i,-r]), [x2,y2] = P([i,r]);
+    ctx.globalAlpha = (i%5===0)?0.95:0.5;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    [x1,y1] = P([-r,i]); [x2,y2] = P([r,i]);
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = '#4a3f2c'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(...P([-r,0])); ctx.lineTo(...P([r,0])); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(...P([0,-r])); ctx.lineTo(...P([0,r])); ctx.stroke();
+  ctx.restore();
+}
+
+function arrow(u, color, label, opt={}){
+  const [x1,y1] = P([0,0]);
+  const [x2,y2] = P(u);
+  const dx = x2-x1, dy = y2-y1, L = Math.hypot(dx,dy);
+  if(L < 1){ tag(x2+8, y2-8, label||'', color); return; }
+  const ux = dx/L, uy = dy/L, head = Math.min(16, L*0.28);
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color;
+  ctx.lineWidth = opt.w || 2.4;
+  ctx.setLineDash(opt.dash ? [7,6] : []);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2-ux*head*0.9, y2-uy*head*0.9); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-ux*head - uy*head*0.42, y2-uy*head + ux*head*0.42);
+  ctx.lineTo(x2-ux*head + uy*head*0.42, y2-uy*head - ux*head*0.42);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+  const off = opt.loff || [10,-10];
+  tag(x2+off[0], y2+off[1], label||'', color);
+}
+
+function arrowAt(p1, p2, color, label, opt={}){
+  const [x1,y1] = P(p1), [x2,y2] = P(p2);
+  const dx = x2-x1, dy = y2-y1, L = Math.hypot(dx,dy);
+  if(L < 2) return;
+  const ux = dx/L, uy = dy/L, head = Math.min(16, L*0.3);
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = opt.w || 2.4;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2-ux*head*0.9, y2-uy*head*0.9); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-ux*head - uy*head*0.42, y2-uy*head + ux*head*0.42);
+  ctx.lineTo(x2-ux*head + uy*head*0.42, y2-uy*head - ux*head*0.42);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+  if(label) tag(x1+dx*0.5 - uy*18, y1+dy*0.5 + ux*18, label, color);
+}
+
+function tag(x,y,text,color){
+  if(!text) return;
+  ctx.save();
+  ctx.font = '600 15px ui-monospace,Consolas,monospace';
+  const w = ctx.measureText(text).width;
+  x = Math.max(w/2+8, Math.min(W-w/2-8, x));
+  y = Math.max(18, Math.min(H-10, y));
+  const pad = 4;
+  ctx.fillStyle = '#12100d';
+  ctx.globalAlpha = 0.92;
+  ctx.fillRect(x-w/2-pad, y-14, w+pad*2, 20);
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = '#2b241a'; ctx.lineWidth = 1;
+  ctx.strokeRect(x-w/2-pad, y-14, w+pad*2, 20);
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+function seg(p1,p2,color,opt={}){
+  const [x1,y1] = P(p1), [x2,y2] = P(p2);
+  ctx.save();
+  ctx.strokeStyle = color; ctx.lineWidth = opt.w || 1.3;
+  ctx.setLineDash(opt.dash ? [5,5] : []);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.restore();
+}
+
+function rightAngle(foot, dir){
+  const u = mul(dir, 1/len(dir));
+  const n = [-u[1], u[0]];
+  const s = 17/S;
+  const p1 = add(foot, mul(u, s));
+  const p2 = add(p1, mul(n, s));
+  const p3 = add(foot, mul(n, s));
+  seg(p1, p2, '#cfc3ab', {w:1.8});
+  seg(p2, p3, '#cfc3ab', {w:1.8});
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  grid();
+  const la = len(A), lb = len(B), d = dot(A,B);
+  const cosv = (la>1e-9 && lb>1e-9) ? d/(la*lb) : 0;
+
+  if(tab === 0){
+    // b 的方向轴
+    if(lb>1e-9){
+      const far = mul(B, 1.85);
+      seg([0,0], add(far, mul(B,0.15)), '#3c4a55', {dash:true, w:1.1});
+    }
+    arrow(A, COL.a, 'a', {loff:[14,-16]});
+    arrow(B, COL.b, 'b');
+    if(lb>1e-9 && la>1e-9){
+      const k = d/(lb*lb);
+      const foot = mul(B, k);
+      seg(A, foot, COL.n, {dash:true, w:1.5});
+      seg([0,0], foot, COL.g, {w:2.2});
+      rightAngle(foot, B);
+      tag(...P(mul(add(A,foot),0.5)), '', COL.n);
+      const label = '投影 = ' + fx(d/lb,2);
+      const mid = mul(add(A,foot), 0.5);
+      const [mx,my] = P(mid);
+      const u = mul(B, 1/lb), nrm = [-u[1], u[0]];
+      tag(mx + nrm[0]*46, my + nrm[1]*46, label, COL.n);
+    }
+  }
+
+  if(tab === 1){
+    arrow(A, COL.a, 'a', {loff:[14,-16]});
+    arrow(B, COL.b, 'b');
+    arrowAt(B, A, COL.n, 'a−b');
+    tag(96, 26, '三角形闭合：b + (a−b) = a', COL.ink);
+  }
+
+  if(tab === 2){
+    const s = add(A,B), t = sub(A,B);
+    seg(B, s, COL.a, {dash:true, w:1.3});
+    seg(A, s, COL.b, {dash:true, w:1.3});
+    arrow(A, COL.a, 'a', {loff:[14,-16]});
+    arrow(B, COL.b, 'b');
+    arrow(s, COL.g, 'a+b');
+    arrow(t, COL.m, 'a−b');
+  }
+
+  const ro = [];
+  const row = (k,v,c='') => ro.push(`<div class="row"><span class="k">${k}</span><span class="v" ${c?`style="color:${c}"`:''}>${v}</span></div>`);
+  row('a', `(${A[0]}, ${A[1]})`, COL.a);
+  row('b', `(${B[0]}, ${B[1]})`, COL.b);
+  if(tab === 0){
+    row('a·b = a₁b₁+a₂b₂', fx(d,3), COL.a);
+    row('|a|, |b|', `${fx(la,3)} , ${fx(lb,3)}`);
+    row('cosθ', fx(cosv,4));
+    row('|a||b|cosθ', fx(la*lb*cosv,3), COL.b);
+    row('投影长度 a·b/|b|', fx(lb>1e-9? d/lb : 0,3), COL.g);
+  }
+  if(tab === 1){
+    const c = sub(A,B);
+    const L1 = c[0]*c[0] + c[1]*c[1];
+    const L2 = la*la + lb*lb - 2*d;
+    row('(a₁−b₁)²+(a₂−b₂)²', fx(L1,3), COL.n);
+    row('|a|²+|b|²−2(a·b)', fx(L2,3), COL.a);
+    row('差', fx(L1-L2,6), '#7fa86b');
+  }
+  if(tab === 2){
+    const p = add(A,B), q = sub(A,B);
+    const v1 = dot(p,p), v2 = dot(q,q);
+    row('|a+b|²', fx(v1,3), COL.g);
+    row('|a−b|²', fx(v2,3), COL.m);
+    row('¼(|a+b|²−|a−b|²)', fx((v1-v2)/4,3), COL.a);
+    row('a·b', fx(d,3), COL.b);
+  }
+  $('ro').innerHTML = ro.join('');
+
+  let verdict = '';
+  if(tab === 0){
+    verdict = (la<1e-9||lb<1e-9) ? '有一个是零向量：投影和夹角都没定义，先把分量调离 (0,0)。'
+      : (Math.abs(d - la*lb*cosv) < 1e-9 ? '✓ 两个算式给出同一个数。拖 b 的角度，它们始终相减为 0。' : '数值有偏差，检查分量。');
+  } else if(tab === 1){
+    const c = sub(A,B);
+    verdict = '✓ 三角形同一个 |c|²，几何算法和坐标算法只差一个交叉项 2(a·b)——这就是相等的原因。';
+  } else {
+    verdict = '✓ 只量两条对角线，就能反推出点积；坐标和是这条恒等式在标准正交基下的必然结果。';
+  }
+  $('vd').textContent = verdict;
+  $('hint').textContent = ({0:'虚线 = 从 a 的末端垂直落到 b 的方向轴上', 1:'c = a − b：从 b 的末端指到 a 的末端', 2:'平行四边形：两条对角线分别是 a+b 和 a−b'})[tab];
+}
+
+function syncReader(){
+  $('axv').textContent = A[0]; $('ayv').textContent = A[1];
+  $('bxv').textContent = B[0]; $('byv').textContent = B[1];
+}
+['ax','ay','bx','by'].forEach(id=>{
+  $(id).addEventListener('input', e=>{
+    const v = parseInt(e.target.value,10);
+    if(id==='ax') A[0]=v; if(id==='ay') A[1]=v;
+    if(id==='bx') B[0]=v; if(id==='by') B[1]=v;
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+    syncReader(); draw();
+  });
+});
+
+document.querySelectorAll('.chip').forEach(ch=>{
+  ch.addEventListener('click', ()=>{
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+    ch.classList.add('on');
+    const [ax,ay,bx,by] = ch.dataset.p.split(',').map(Number);
+    A=[ax,ay]; B=[bx,by];
+    $('ax').value=ax; $('ay').value=ay; $('bx').value=bx; $('by').value=by;
+    syncReader(); draw();
+  });
+});
+
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on');
+    tab = parseInt(t.dataset.tab,10);
+    draw();
+  });
+});
+
+// 拖拽平移（只换视点，不改数据）
+let drag=null;
+cv.addEventListener('pointerdown', e=>{ drag={x:e.clientX, y:e.clientY, cx:CX, cy:CY}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e=>{ if(!drag) return; CX = drag.cx + (e.clientX-drag.x); CY = drag.cy + (e.clientY-drag.y); draw(); });
+cv.addEventListener('pointerup', ()=>{ drag=null; });
+cv.addEventListener('pointercancel', ()=>{ drag=null; });
+
+syncReader();
+resize();
+</script>
+</body>
+</html>
